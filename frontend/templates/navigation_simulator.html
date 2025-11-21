@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LunarBot Navigation Simulator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            height: calc(100vh - 200px);
+        }
+        .control-panel, .canvas-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .control-panel h3 {
+            color: #64b5f6;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #64b5f6;
+            padding-bottom: 10px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #4caf50, #66bb6a);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        button.danger { background: linear-gradient(45deg, #f44336, #ef5350); }
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        .info-panel {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌙 LunarBot Navigation Simulator</h1>
+            <p>Real-time autonomous rover navigation on lunar terrain</p>
+        </div>
+        
+        <div class="dashboard">
+            <div class="control-panel">
+                <h3>🎮 Robot Control</h3>
+                <button onclick="controlBot('forward')">↑ Forward</button>
+                <button onclick="controlBot('backward')">↓ Backward</button>
+                <button onclick="controlBot('left')">← Left</button>
+                <button onclick="controlBot('right')">→ Right</button>
+                <button onclick="controlBot('stop')" class="danger">⊗ Stop</button>
+                
+                <h3 style="margin-top: 20px;">📍 Navigation</h3>
+                <button onclick="setGoal(500, 500)">Goal 1</button>
+                <button onclick="setGoal(1000, 1000)">Goal 2</button>
+                <button onclick="resetSimulation()">Reset</button>
+                
+                <div class="info-panel">
+                    <div class="info-item">
+                        <span>Position:</span>
+                        <span id="pos">0, 0</span>
+                    </div>
+                    <div class="info-item">
+                        <span>Battery:</span>
+                        <span id="batt">100%</span>
+                    </div>
+                    <div class="info-item">
+                        <span>Status:</span>
+                        <span id="status">Idle</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="canvas-container">
+                <canvas id="simulator-canvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        const canvas = document.getElementById('simulator-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        
+        let simulationState = null;
+        
+        socket.on('connect', () => {
+            console.log('Connected to simulator');
+            socket.emit('start_simulation');
+        });
+        
+        socket.on('simulation_update', (data) => {
+            simulationState = data;
+            render();
+            updateInfo();
+        });
+        
+        function controlBot(direction) {
+            socket.emit('control_bot', { direction });
+        }
+        
+        function setGoal(x, y) {
+            socket.emit('navigate_to', { x, y });
+        }
+        
+        function resetSimulation() {
+            fetch('/api/simulator/reset', { method: 'POST' });
+        }
+        
+        function render() {
+            if (!simulationState) return;
+            
+            const { world, bot, terrain } = simulationState;
+            const scaleX = canvas.width / world.width;
+            const scaleY = canvas.height / world.height;
+            
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw obstacles
+            ctx.fillStyle = 'rgba(244, 67, 54, 0.3)';
+            terrain.obstacles.forEach(obs => {
+                ctx.beginPath();
+                ctx.arc(obs.x * scaleX, obs.y * scaleY, obs.radius * scaleX, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+            
+            // Draw safe paths
+            ctx.strokeStyle = 'rgba(76, 175, 80, 0.5)';
+            ctx.lineWidth = 3;
+            terrain.safe_paths.forEach(path => {
+                ctx.beginPath();
+                ctx.moveTo(path.start_x * scaleX, path.start_y * scaleY);
+                ctx.lineTo(path.end_x * scaleX, path.end_y * scaleY);
+                ctx.stroke();
+            });
+            
+            // Draw robot
+            const botX = bot.position.x * scaleX;
+            const botY = bot.position.y * scaleY;
+            ctx.fillStyle = '#4caf50';
+            ctx.beginPath();
+            ctx.arc(botX, botY, 8, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Draw robot heading
+            ctx.strokeStyle = '#4caf50';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(botX, botY);
+            ctx.lineTo(botX + 15 * Math.cos(bot.theta), botY + 15 * Math.sin(bot.theta));
+            ctx.stroke();
+            
+            // Draw path
+            if (bot.path_to_target && bot.path_to_target.length > 1) {
+                ctx.strokeStyle = '#2196f3';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                bot.path_to_target.forEach((point, i) => {
+                    const x = point.x * scaleX;
+                    const y = point.y * scaleY;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+            }
+        }
+        
+        function updateInfo() {
+            if (!simulationState) return;
+            const { bot } = simulationState;
+            document.getElementById('pos').textContent = `${bot.position.x.toFixed(0)}, ${bot.position.y.toFixed(0)}`;
+            document.getElementById('batt').textContent = `${bot.battery_level.toFixed(0)}%`;
+            document.getElementById('status').textContent = bot.status;
+        }
+    </script>
+</body>
+</html>
