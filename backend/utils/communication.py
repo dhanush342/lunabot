@@ -4,7 +4,7 @@ import socket
 import json
 
 def send_command(host, port, command):
-    \"\"\"Send command to remote robot\"\"\"
+    """Send command to remote robot"""
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.connect((host, port))
@@ -16,7 +16,7 @@ def send_command(host, port, command):
         return f'Error: {str(e)}'
 
 def send_json_command(host, port, command_dict):
-    \"\"\"Send JSON command to robot\"\"\"
+    """Send JSON command to robot"""
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.connect((host, port))

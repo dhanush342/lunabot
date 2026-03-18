@@ -26,21 +26,21 @@ def generate_launch_description():
         # Object Detection
         Node(
             package='lunarbot',
-            executable='object_detection.py',
+            executable='perception/object_detection.py',
             name='object_detection'
         ),
         
         # Semantic Segmentation
         Node(
             package='lunarbot',
-            executable='semantic_segmentation.py',
+            executable='perception/semantic_segmentation.py',
             name='semantic_segmentation'
         ),
         
         # Web Backend
         Node(
             package='lunarbot',
-            executable='web_backend.py',
+            executable='api/ros_backend.py',
             name='web_backend'
         ),
     ]

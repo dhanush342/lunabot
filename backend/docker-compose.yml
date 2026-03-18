@@ -79,8 +79,8 @@ services:
       bash -c "
         source /workspace/install/setup.bash &&
         sleep 20 &&
-        cd /workspace/web_interface &&
-        python3 backend.py
+        cd /workspace/src &&
+        python3 api/ros_backend.py
       "
 
   lunarbot_web_frontend:
