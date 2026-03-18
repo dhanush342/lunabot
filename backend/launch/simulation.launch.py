@@ -16,24 +16,16 @@ def generate_launch_description():
     
     # Simulator node
     simulator_cmd = ExecuteProcess(
-        cmd=['python', 'lunarbot_navigation_simulator.py'],
+        cmd=['python', 'simulation/lunarbot_navigation_simulator.py'],
         output='screen'
     )
     
     # Demo navigation
     demo_navigation = Node(
         package='lunarbot',
-        executable='navigation_demo.py',
+        executable='simulation/navigation_demo.py',
         name='navigation_demo',
         parameters=[{'use_sim_time': use_sim_time}]
-    )
-    
-    # Top-view simulator
-    topview_simulator = Node(
-        package='lunarbot',
-        executable='lunarbot_topview.py',
-        name='topview_simulator',
-        parameters=[{'port': 5001}]
     )
     
     return LaunchDescription([
@@ -41,5 +33,4 @@ def generate_launch_description():
         DeclareLaunchArgument('simulator', default_value='pygame'),
         simulator_cmd,
         demo_navigation,
-        topview_simulator,
     ])

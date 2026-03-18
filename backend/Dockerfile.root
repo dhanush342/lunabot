@@ -56,7 +56,7 @@ WORKDIR /workspace
 RUN mkdir -p /workspace/src
 
 # Copy project files
-COPY src/ /workspace/src/
+COPY . /workspace/src/
 COPY config/ /workspace/config/
 COPY launch/ /workspace/launch/
 COPY requirements/ /workspace/requirements/

@@ -7,11 +7,12 @@ Advanced autonomous navigation system for lunar habitat exploration with integra
 ```
 Lunabot-main/
 ├── backend/                          # Backend services & modules
-│   ├── *.py                         # Python services (35+ files)
-│   │   ├── Web backends             # Flask servers & simulators
-│   │   ├── ML/DL modules            # YOLO detection, DeepLabV3 segmentation
-│   │   ├── Navigation nodes         # SLAM, Nav2, pathfinding
-│   │   └── Utility scripts          # Terrain analysis, battery, logging, etc.
+│   ├── api/                         # Web backends & API services
+│   ├── launch/                      # ROS2 launch files
+│   ├── navigation/                  # Navigation nodes (SLAM, pathfinding)
+│   ├── perception/                  # ML/DL modules (YOLO, DeepLabV3)
+│   ├── simulation/                  # Simulators and demo scripts
+│   ├── utils/                       # Utility scripts (analysis, logging, etc.)
 │   ├── Dockerfile                   # Container specification
 │   ├── docker-compose.yml           # Multi-container orchestration
 │   ├── package.xml                  # ROS2 package metadata
@@ -45,42 +46,40 @@ docker-compose up --build
 ### Native Python
 ```bash
 pip install -r backend/requirements.txt
-python backend/web_backend.py
+python backend/api/ros_backend.py
 ```
 
-## 📦 Backend Services (35+ files)
+## 📦 Backend Services
 
-### Simulators
+### Simulators (`backend/simulation/`)
 - `lunarbot_navigation_simulator.py` - Pygame visual simulator
 - `web_navigation_simulator.py` - Web-based simulator
 - `navigation_demo.py` - Console demo with autonomous navigation
+- `lunarbot_launcher.py` - Launcher utility for simulation modes
 
-### Perception (ML/DL)
+### Perception (`backend/perception/`)
 - `object_detection.py` - YOLO v8 rock/crater detection
 - `semantic_segmentation.py` - DeepLabV3 terrain classification
 - `object_detection_demo.py` - Standalone detection
 
-### Navigation & SLAM
+### Navigation & SLAM (`backend/navigation/`)
 - `slam_navigation.py` - ROS2 SLAM with Nav2 integration
-- `lunarbot_topview_fixed.py` - Top-view terrain analysis (983 lines)
-- `lunarbot_topview.py` - Flask-based terrain visualization
 
-### Web Backends
-- `advanced_lunarbot_backend.py` - Full Flask server (847 lines)
-- `web_backend.py` - ROS2 integrated web interface
-- `web_backend_simple.py` - Simplified Flask backend
+### Web Backends (`backend/api/`)
+- `advanced_backend.py` - Full Flask server for advanced terrain interface
+- `ros_backend.py` - ROS2 integrated web interface
 
-### Utilities (8 scripts)
-- `script_1.py` - Terrain analysis (crater density, elevation)
-- `script_2.py` - Path planning (waypoint optimization)
-- `script_3.py` - Obstacle detection (LiDAR clustering)
-- `script_4.py` - Battery management (charge, drain, runtime)
-- `script_5.py` - Data logging (JSON events, timestamps)
-- `script_6.py` - Performance monitoring (metric stats)
-- `script_7.py` - Socket communication (JSON commands)
-- `script_8.py` - Configuration manager (load/save config)
+### Utilities (`backend/utils/`)
+- `terrain_analysis.py` - Terrain analysis (crater density, elevation)
+- `path_planning.py` - Path planning (waypoint optimization)
+- `obstacle_detection.py` - Obstacle detection (LiDAR clustering)
+- `battery_management.py` - Battery management (charge, drain, runtime)
+- `data_logging.py` - Data logging (JSON events, timestamps)
+- `performance_monitoring.py` - Performance monitoring (metric stats)
+- `communication.py` - Socket communication (JSON commands)
+- `config_manager.py` - Configuration manager (load/save config)
 
-### Launch Files
+### Launch Files (`backend/launch/`)
 - `full_system.launch.py` - Complete system launcher
 - `simulation.launch.py` - Simulation-only mode
 
