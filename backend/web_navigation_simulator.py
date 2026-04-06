@@ -18,8 +18,10 @@ from dataclasses import dataclass, asdict
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'lunarbot_navigation_2024'
-socketio = SocketIO(app, cors_allowed_origins="*")
-CORS(app)
+# Restrict CORS to trusted origins for security
+trusted_origins = ['http://localhost:3000', 'http://localhost:5000']
+socketio = SocketIO(app, cors_allowed_origins=trusted_origins)
+CORS(app, origins=trusted_origins)
 
 @dataclass
 class Point:

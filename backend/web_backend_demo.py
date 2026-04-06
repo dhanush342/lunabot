@@ -17,8 +17,10 @@ import random
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'lunarbot_secret_2024'
-socketio = SocketIO(app, cors_allowed_origins="*")
-CORS(app)
+# Restrict CORS to trusted origins for security
+trusted_origins = ['http://localhost:3000', 'http://localhost:5000']
+socketio = SocketIO(app, cors_allowed_origins=trusted_origins)
+CORS(app, origins=trusted_origins)
 
 class SimulatedRobot:
     def __init__(self):
