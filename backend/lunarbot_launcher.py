@@ -4,8 +4,6 @@ LunarBot Simulation Launcher
 Choose between different simulation modes
 """
 
-import sys, os, subprocess, time
-
 def print_banner():
     print("=" * 70)
     print("🚀 LunarBot Navigation Simulator Launcher")
@@ -41,7 +39,7 @@ def run_web_simulator():
     print("🌐 Starting Web-based LunarBot Simulator...")
     print("Available at: http://localhost:5000\n")
     try:
-        import web_navigation_simulator
+        import web_navigation_simulator  # noqa: F401
     except Exception as e:
         print(f"❌ Error: {e}")
 
@@ -69,9 +67,12 @@ def main():
         
         choice = input("Enter your choice (1-5): ").strip()
         
-        if choice == '1': run_pygame_simulator()
-        elif choice == '2': run_web_simulator()
-        elif choice == '3': run_console_demo()
+        if choice == '1':
+            run_pygame_simulator()
+        elif choice == '2':
+            run_web_simulator()
+        elif choice == '3':
+            run_console_demo()
         elif choice == '5':
             print("👋 Goodbye!")
             break
