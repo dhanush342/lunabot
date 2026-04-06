@@ -7,9 +7,9 @@ Integrates SLAM with Nav2 for autonomous navigation
 import rclpy
 from rclpy.node import Node
 from rclpy.action import ActionClient
-from sensor_msgs.msg import LaserScan, PointCloud2
+from sensor_msgs.msg import LaserScan
 from geometry_msgs.msg import PoseStamped, Twist, PoseWithCovarianceStamped
-from nav_msgs.msg import OccupancyGrid, Path
+from nav_msgs.msg import OccupancyGrid
 from nav2_msgs.action import NavigateToPose
 from tf2_ros import Buffer, TransformListener
 import numpy as np
@@ -148,10 +148,6 @@ class SLAMNavigationNode(Node):
 
     def update_local_obstacles(self, ranges, angles):
         """Update local obstacle information"""
-        # Convert to cartesian coordinates
-        x_coords = ranges * np.cos(angles)
-        y_coords = ranges * np.sin(angles)
-
         # Filter close obstacles
         close_obstacles = ranges < self.min_obstacle_distance
         if np.any(close_obstacles):
