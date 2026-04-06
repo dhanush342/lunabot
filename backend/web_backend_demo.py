@@ -12,6 +12,7 @@ import base64
 import json
 import threading
 import time
+import os
 import numpy as np
 import random
 
@@ -356,7 +357,8 @@ def handle_telemetry_request():
     emit('telemetry_update', robot.telemetry)
 
 if __name__ == '__main__':
-    print("Starting LunarBot Web Interface Demo...")
-    print("Access dashboard at: http://localhost:5000")
+    host = os.getenv('LUNARBOT_HOST', '127.0.0.1')
+    print(f"Starting LunarBot Web Interface Demo on {host}...")
+    print(f"Access dashboard at: http://{host}:5000")
     print("This is a simulation version that works without ROS2")
-    socketio.run(app, host='0.0.0.0', port=5000, debug=False)
+    socketio.run(app, host=host, port=5000, debug=False)

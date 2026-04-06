@@ -410,6 +410,7 @@ def analyze_terrain():
 	return jsonify(analysis)
 
 if __name__ == '__main__':
-	print("🚀 Starting Advanced LunarBot Mission Control (No CV)...")
-	print("Access dashboard at: http://localhost:5000")
-	socketio.run(app, host='0.0.0.0', port=5000, debug=False)
+	host = os.getenv('LUNARBOT_HOST', '127.0.0.1')
+	print(f"🚀 Starting Advanced LunarBot Mission Control (No CV) on {host}...")
+	print(f"Access dashboard at: http://{host}:5000")
+	socketio.run(app, host=host, port=5000, debug=False)

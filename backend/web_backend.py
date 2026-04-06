@@ -20,6 +20,7 @@ import base64
 import json
 import threading
 import time
+import os
 import numpy as np
 
 app = Flask(__name__)
@@ -309,6 +310,7 @@ if __name__ == '__main__':
     time.sleep(2)
 
     # Start Flask-SocketIO server
-    print("Starting LunarBot Web Interface...")
-    print("Access dashboard at: http://localhost:5000")
-    socketio.run(app, host='0.0.0.0', port=5000, debug=False)
+    host = os.getenv('LUNARBOT_HOST', '127.0.0.1')
+    print(f"Starting LunarBot Web Interface on {host}...")
+    print(f"Access dashboard at: http://{host}:5000")
+    socketio.run(app, host=host, port=5000, debug=False)

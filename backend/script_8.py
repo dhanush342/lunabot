@@ -10,7 +10,7 @@ class ConfigManager:
         self.load_config()
     
     def load_config(self):
-        \"\"\"Load configuration from file\"\"\"
+        """Load configuration from file"""
         try:
             with open(self.config_file, 'r') as f:
                 self.config = json.load(f)
@@ -21,21 +21,21 @@ class ConfigManager:
                 'battery_capacity': 100,
                 'timeout': 30,
                 'port': 5000,
-                'host': '0.0.0.0'
+                'host': '127.0.0.1'
             }
             self.save_config()
     
     def save_config(self):
-        \"\"\"Save configuration to file\"\"\"
+        """Save configuration to file"""
         with open(self.config_file, 'w') as f:
             json.dump(self.config, f, indent=2)
     
     def get(self, key, default=None):
-        \"\"\"Get configuration value\"\"\"
+        """Get configuration value"""
         return self.config.get(key, default)
     
     def set(self, key, value):
-        \"\"\"Set configuration value\"\"\"
+        """Set configuration value"""
         self.config[key] = value
         self.save_config()
 

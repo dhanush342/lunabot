@@ -11,6 +11,7 @@ import base64
 import json
 import threading
 import time
+import os
 import numpy as np
 import random
 import io
@@ -388,6 +389,7 @@ def analyze_terrain():
     return jsonify(analysis)
 
 if __name__ == '__main__':
-    print("🌙 Starting LunarBot Top-View Navigation System...")
-    print("Access dashboard at: http://localhost:5000")
-    socketio.run(app, host='0.0.0.0', port=5000, debug=False)
+    host = os.getenv('LUNARBOT_HOST', '127.0.0.1')
+    print(f"🌙 Starting LunarBot Top-View Navigation System on {host}...")
+    print(f"Access dashboard at: http://{host}:5000")
+    socketio.run(app, host=host, port=5000, debug=False)

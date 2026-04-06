@@ -12,6 +12,7 @@ import time
 import math
 import random
 import threading
+import os
 import numpy as np
 from typing import List, Dict, Tuple, Optional
 from dataclasses import dataclass, asdict
@@ -403,7 +404,8 @@ if __name__ == '__main__':
     # Start simulation
     start_simulation()
     
-    print("Starting LunarBot Navigation Simulator...")
-    print("Access simulator at: http://localhost:5000")
+    host = os.getenv('LUNARBOT_HOST', '127.0.0.1')
+    print(f"Starting LunarBot Navigation Simulator on {host}...")
+    print(f"Access simulator at: http://{host}:5000")
     
-    socketio.run(app, host='0.0.0.0', port=5000, debug=False)
+    socketio.run(app, host=host, port=5000, debug=False)
